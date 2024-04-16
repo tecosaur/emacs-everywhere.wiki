@@ -1,0 +1,1 @@
+While Gnome and KDE should work OOTB on Wayland, less common compositors require `emacs-everywhere-app-info-function` to be set to a custom app-info function.
