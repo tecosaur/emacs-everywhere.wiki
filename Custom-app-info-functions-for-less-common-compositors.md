@@ -26,7 +26,7 @@ While Gnome and KDE should work OOTB on Wayland, less common compositors require
 ```
 
 ## Niri
-```
+```emacs-lisp
 (setq emacs-everywhere-system-configs
         (append emacs-everywhere-system-configs
                 '(((wayland . niri)
