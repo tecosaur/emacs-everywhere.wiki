@@ -24,3 +24,36 @@ While Gnome and KDE should work OOTB on Wayland, less common compositors require
      :title window-title
      :geometry window-geometry)))
 ```
+
+## Niri
+```
+(setq emacs-everywhere-system-configs
+        (append emacs-everywhere-system-configs
+                '(((wayland . niri)
+                   :focus-command ("niri" "msg" "action" "focus-window" "--id" "%w")
+                   :info-function emacs-everywhere--app-info-linux-niri))))
+
+(defun emacs-everywhere--app-info-linux-niri ()
+    "Return information on the current active window, on a Linux Niri session."
+    (require 'json)
+    (let*
+      ((json-raw (emacs-everywhere--call "niri" "msg" "-j" "focused-window"))
+       (is-err (string-prefix-p "Error" json-raw)))
+    (message json-raw)
+    (if is-err
+        (error "[emacs-everywhere] Error in `niri msg -j focused-window' (see *messages*)")
+        (let*
+           (
+            (json (json-read-from-string json-raw)) ;; -j for json
+            (wid (cdr (assq 'id json)))
+            (window-id (if (numberp wid) (number-to-string wid) wid))
+            (window-title (cdr (assq 'title json)))
+            (app-name (cdr (assq 'app_id json)))
+            (window-geometry nil)) ;; no geometry in niri
+           (make-emacs-everywhere-app
+            :id window-id
+            :class app-name
+            :title window-title
+            :geometry window-geometry))
+         )))
+```
