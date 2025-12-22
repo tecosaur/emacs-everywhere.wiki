@@ -45,8 +45,7 @@ While Gnome and KDE should work OOTB on Wayland, less common compositors require
          ;; NOTE: we assume that there will only be one socket
          (socket-file (if (consp sockets)
                      (concat rundir (car sockets))
-                     nil))
-         (socket-file "/foobar"))
+                     nil)))
     (if socket-file
         (setenv "NIRI_SOCKET" socket-file)
         ;; the nil case will fall back on whatever can be found by `getenv'
@@ -64,8 +63,7 @@ While Gnome and KDE should work OOTB on Wayland, less common compositors require
         (message "[emacs-everywhere] NIRI_SOCKET=%s" (getenv "NIRI_SOCKET"))
         (error "[emacs-everywhere] Error in `niri msg -j focused-window' (see *messages*)"))
       (let*
-         (
-          (json (json-read-from-string json-raw)) ;; -j for json
+         ((json (json-read-from-string json-raw)) ;; -j for json
           (wid (cdr (assq 'id json)))
           (window-id (if (numberp wid) (number-to-string wid) wid))
           (window-title (cdr (assq 'title json)))
