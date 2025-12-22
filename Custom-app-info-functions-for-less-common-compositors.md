@@ -34,13 +34,19 @@ While Gnome and KDE should work OOTB on Wayland, less common compositors require
                    :info-function emacs-everywhere--app-info-linux-niri))))
 
 (defun my-emacs-everywhere/update-niri-socket ()
+  ;; NOTE: If you use doomemacs, you will likely need to update this
+  ;; environment variable so that `niri msg' interfaces with the correct
+  ;; socket. You only need this once per server initialization: place this in
+  ;; (use-package! emacs-everywhere :config ...)  or an
+  ;; (after! emacs-everywhere ...) block.
   (let* ((rundir (format "/run/user/%d/" (user-uid)))
          (sockets (when (file-directory-p rundir)
                      (directory-files rundir nil "^niri.*sock$" t)))
          ;; NOTE: we assume that there will only be one socket
          (socket-file (if (consp sockets)
                      (concat rundir (car sockets))
-                     nil)))
+                     nil))
+         (socket-file "/foobar"))
     (if socket-file
         (setenv "NIRI_SOCKET" socket-file)
         ;; the nil case will fall back on whatever can be found by `getenv'
@@ -49,11 +55,6 @@ While Gnome and KDE should work OOTB on Wayland, less common compositors require
 (defun emacs-everywhere--app-info-linux-niri ()
   "Return information on the current active window, on a Linux Niri session."
   (require 'json)
-  ;; NOTE: If you use doomemacs, you will likely need this function call. This
-  ;; refreshes the environment variable so that `niri msg' interfaces with the
-  ;; correct socket. You only need this once per server initialization, but if
-  ;; you run into an error, this is a likely fix.
-  ; (my-emacs-everywhere/update-niri-socket)
   (let*
     ((json-raw (emacs-everywhere--call "niri" "msg" "-j" "focused-window"))
      (is-err (string-prefix-p "Error" json-raw)))
